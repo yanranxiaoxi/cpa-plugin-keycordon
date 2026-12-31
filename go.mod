@@ -2,7 +2,7 @@ module gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon
 
 go 1.26.12
 
-require gitlab.soraharu.com/XiaoXi/keycordon v0.1.9-0.20261230133237-f384a79f186b
+require gitlab.soraharu.com/XiaoXi/keycordon v0.1.10
 
 require (
 	github.com/betterleaks/betterleaks/v2 v2.0.3 // indirect
