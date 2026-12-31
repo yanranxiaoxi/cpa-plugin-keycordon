@@ -1,43 +1,106 @@
-# CPA Plugin · Keycordon
+[English](./README.md) | [简体中文](./README.zh-Hans.md)
 
-CLIProxyAPI 原生插件，C ABI 1、RPC schema ≥13。仅处理 ABI、协议映射、错误转译和请求生命周期。密钥检测、策略、请求改写、请求级隔离和响应还原均由 `gitlab.soraharu.com/XiaoXi/keycordon/sdk` 执行。没有本地 replace，不依赖 CPA 源码或独立 Keycordon 服务。
+# Keycordon
 
-在 CPA 插件商店添加 `https://cpa.registry.soraharu.com/registry.json` 并搜索 Keycordon。或从 [GitLab](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/releases) / [GitHub](https://github.com/yanranxiaoxi/cpa-plugin-keycordon/releases) 下载对应 ZIP，校验 SHA-256。
+[GitHub Releases](https://github.com/yanranxiaoxi/cpa-plugin-keycordon/releases) · [GitLab Releases](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/releases)
 
-## 构建
+A native [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) (CPA) v8 plugin that replaces detected secrets in AI requests with placeholders before forwarding them upstream. If the model echoes a placeholder, [Keycordon](https://gitlab.soraharu.com/XiaoXi/keycordon) restores the original value in the response to the client, including streamed replies.
 
-Go 1.26.12+、CGO 和目标平台 C 编译器。依赖固定到 Keycordon SDK 提交 `f384a79f186b`。
+This is a request interceptor, not a model provider. Keep your existing provider and credentials. You do not need a separate Keycordon service, a master key or another sign-in.
 
-```sh
-export GOPRIVATE=gitlab.soraharu.com CGO_ENABLED=1
-go mod download
-go test -race ./...
-mkdir -p plugins
-go build -trimpath -buildmode=c-shared -ldflags='-s -w' -o plugins/keycordon.so .
-python3 smoke.py /path/to/cli-proxy-api
-```
+**CPA receives the original request.** If secrets must never reach CPA itself, use the standalone Keycordon proxy in front of CPA instead.
 
-推送 main 发布 Linux amd64 Nightly；受保护的 vX.Y.Z 标签构建 Linux、macOS、Windows 的 amd64 和 arm64 包，上传至 GitLab Generic Packages。GitLab Release 引用这些包，GitHub Releases 发布经 SHA-256 校验的相同文件。
+## Quick start
 
-## 启用
+### 1. Install
 
-只将与宿主架构、libc 匹配的动态库放入可信目录，合并 CPA 配置并重启：
+Use CPA v8 with native plugin support (C ABI 1, RPC schema 13 or later). Back up your configuration. Merge these settings into the existing `plugins` section, restart CPA, then install and enable `keycordon` in the CPAMC plugin store.
 
 ```yaml
 plugins:
   enabled: true
-  dir: /opt/cliproxyapi/plugins
+  store-sources:
+    - https://cpa.registry.soraharu.com/registry.json
+```
+
+Choose **one source** for this plugin. To switch channels, replace the URL above.
+
+| Channel | Source | Platforms |
+|---|---|---|
+| Stable (GitLab) | `https://cpa.registry.soraharu.com/registry.json` | Linux, macOS 12+ and Windows, each on amd64 and arm64 |
+| GitHub Releases | `https://cpa.registry.soraharu.com/github/registry.json` | Same six platforms as Stable |
+| Nightly (GitLab) | `https://cpa.registry.soraharu.com/nightly/registry.json` | Linux amd64 only |
+
+<details>
+<summary>Install manually</summary>
+
+Download the ZIP for the **CPA process**, not the computer running your browser. Check its SHA-256 against `checksums.txt` (GitHub) or `SHA256SUMS` (GitLab) from the same release. Linux builds require glibc 2.17+ and do not support musl.
+
+Extract only the library into the configured plugin directory. Keep its name: `keycordon.so` on Linux, `keycordon.dylib` on macOS or `keycordon.dll` on Windows. Merge the following settings and restart CPA:
+
+```yaml
+plugins:
+  enabled: true
   configs:
     keycordon:
       enabled: true
       priority: 100
 ```
 
-用测试上游确认收到占位符；不要仅以 loaded 日志为准。回滚时禁用插件并重启。不要把该动态库当成 cpa-gate 容器中的静态程序，也不建议在同一路径重复脱敏。
+</details>
 
-## 范围
+### 2. Verify both sides
 
-- 映射 openai、openai-response、claude、gemini；其他进入请求拦截器的格式返回 415。依赖宿主提供唯一 RequestID、按序的响应回调和 request.complete。重载保留活跃会话，卸载清理。每请求独立，无跨轮映射。
-- 只处理到达拦截器的 JSON。宿主已看到原文，请关闭正文日志；宿主禁用、未加载或绕过插件时无法保证阻断。未验证 WebSocket、上传等其他路径。若需在 CPA 之前保护原文，保留前置代理。
-- 每块应为完整 JSON 或单行 data 的完整 SSE 事件；支持跨 delta 占位符。尾部未完成前缀可能在结束时丢失，宿主没有最终补写回调。
-- smoke.py 启动临时 CPA 与模拟上游，用随机合成数据验证普通、流式和跨分片 OpenAI Chat 请求。测试插件目录只放本插件。可选 `python3 smoke.py --gate /path/to/keycordon /path/to/config.yaml` 验证代理契约；该模式使用随机端口监听所有网卡，限隔离测试环境。
+Use a local echo upstream and a **synthetic** test token, never a real credential. The upstream should see a placeholder instead of the token. When it echoes the placeholder, the client should receive the original test token. A successful load message or an unchanged client response alone does not prove that masking worked.
+
+The [smoke test](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/blob/main/smoke.py) automates this check with a temporary CPA process. Run it in a clean checkout with only `plugins/keycordon.so` in the test plugin directory:
+
+```sh
+python3 smoke.py /absolute/path/to/cli-proxy-api
+```
+
+## Coverage and limits
+
+| Client API | CPA source format |
+|---|---|
+| OpenAI Chat Completions | `openai` |
+| OpenAI Responses | `openai-response` |
+| Anthropic Messages | `claude` |
+| Gemini GenerateContent | `gemini` |
+
+- **Scope:** Only JSON requests that reach the interceptor are covered. Other source formats reaching it return HTTP 415. WebSocket and file upload paths have not been verified. Detection is rule-based and may miss secrets.
+- **Isolation:** Each request has its own in-memory mapping. CPA must supply a unique `RequestID` and call `request.complete` to release it. A placeholder from a previous turn cannot be restored in a new request.
+- **Streaming:** Send complete JSON chunks or complete SSE events with a single `data:` line, in order. A placeholder can span several deltas. An incomplete prefix at the end of the stream, even a final `<`, may be lost because CPA has no final write callback.
+- **Logging:** Disable body logging and review other plugins that can read requests or restored responses. If CPA skips or fails to load the plugin, it can still forward the original request. Avoid masking the same traffic twice.
+
+## Troubleshooting and upgrades
+
+| Symptom | What to check |
+|---|---|
+| Plugin missing or inactive | Check the library name, architecture, libc, global plugin switch and `configs.keycordon.enabled`. Restart CPA. |
+| HTTP 400, 413 or 415 | Check the request ID, JSON object, decoded body size (16 MiB limit) and source format. |
+| HTTP 503 from Keycordon | Check SDK initialization and scan errors. The interceptor rejects a failed scan rather than forwarding the original body. |
+| Placeholder remains visible | Check that the model echoed it exactly, the request ID is unchanged and chunks arrive in order. |
+
+For a manual upgrade, stop CPA, replace the library and restart. Repeat the echo test. To roll back, restore the previous library and configuration. Disabling the plugin removes its protection.
+
+## Development and test scope
+
+The plugin handles the CPA ABI, protocol mapping and request lifecycle. The [Keycordon SDK](https://gitlab.soraharu.com/XiaoXi/keycordon/-/tree/main/sdk) handles detection, rewriting, isolation and restoration. Linux example with Go 1.26.12+, CGO and a C compiler:
+
+```sh
+export GOPRIVATE=gitlab.soraharu.com CGO_ENABLED=1
+go mod download
+go vet ./...
+go test -race ./...
+mkdir -p plugins
+go build -trimpath -buildmode=c-shared -ldflags='-s -w -X main.version=0.0.0-dev' -o plugins/keycordon.so .
+```
+
+The Python 3 smoke test covers OpenAI Chat Completions with a local mock upstream: a regular reply, a streamed reply and a placeholder split across two deltas. The other three formats have SDK tests, not equivalent end-to-end coverage.
+
+Pushes to `main` publish Nightly builds. Protected `vX.Y.Z` tags publish six ZIPs to GitLab Generic Packages. GitLab Releases link to them; GitHub Releases receive the same archives after SHA-256 verification.
+
+## License
+
+[Apache-2.0](./LICENSE). See [third-party notices](./THIRD-PARTY-NOTICES.md) before redistributing.
