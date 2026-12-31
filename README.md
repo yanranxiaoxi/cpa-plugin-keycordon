@@ -1,93 +1,43 @@
-# cpa-plugin-keycordon
+# CPA Plugin · Keycordon
 
+CLIProxyAPI 原生插件，C ABI 1、RPC schema ≥13。仅处理 ABI、协议映射、错误转译和请求生命周期。密钥检测、策略、请求改写、请求级隔离和响应还原均由 `gitlab.soraharu.com/XiaoXi/keycordon/sdk` 执行。没有本地 replace，不依赖 CPA 源码或独立 Keycordon 服务。
 
+在 CPA 插件商店添加 `https://cpa.registry.soraharu.com/registry.json` 并搜索 Keycordon。或从 [GitLab](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/releases) / [GitHub](https://github.com/yanranxiaoxi/cpa-plugin-keycordon/releases) 下载对应 ZIP，校验 SHA-256。可用 `oras pull ghcr.io/yanranxiaoxi/cpa-plugin-keycordon:0.1.0` 获取整套文件。
 
-## Getting started
+## 构建
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Go 1.26.12+、CGO 和目标平台 C 编译器。依赖固定到 Keycordon SDK 提交 `f384a79f186b`。
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon.git
-git branch -M main
-git push -uf origin main
+```sh
+export GOPRIVATE=gitlab.soraharu.com CGO_ENABLED=1
+go mod download
+go test -race ./...
+mkdir -p plugins
+go build -trimpath -buildmode=c-shared -ldflags='-s -w' -o plugins/keycordon.so .
+python3 smoke.py /path/to/cli-proxy-api
 ```
 
-## Integrate with your tools
+推送 main 发布 Linux amd64 Nightly；受保护的 vX.Y.Z 标签构建 Linux、macOS、Windows 的 amd64 和 arm64 包，发布至 GitLab Generic Packages、GitHub Releases 和 GHCR。
 
-* [Set up project integrations](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/settings/integrations)
+## 启用
 
-## Collaborate with your team
+只将与宿主架构、libc 匹配的动态库放入可信目录，合并 CPA 配置并重启：
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```yaml
+plugins:
+  enabled: true
+  dir: /opt/cliproxyapi/plugins
+  configs:
+    keycordon:
+      enabled: true
+      priority: 100
+```
 
-## Test and Deploy
+用测试上游确认收到占位符；不要仅以 loaded 日志为准。回滚时禁用插件并重启。不要把该动态库当成 cpa-gate 容器中的静态程序，也不建议在同一路径重复脱敏。
 
-Use the built-in continuous integration in GitLab.
+## 范围
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- 映射 openai、openai-response、claude、gemini；其他进入请求拦截器的格式返回 415。依赖宿主提供唯一 RequestID、按序的响应回调和 request.complete。重载保留活跃会话，卸载清理。每请求独立，无跨轮映射。
+- 只处理到达拦截器的 JSON。宿主已看到原文，请关闭正文日志；宿主禁用、未加载或绕过插件时无法保证阻断。未验证 WebSocket、上传等其他路径。若需在 CPA 之前保护原文，保留前置代理。
+- 每块应为完整 JSON 或单行 data 的完整 SSE 事件；支持跨 delta 占位符。尾部未完成前缀可能在结束时丢失，宿主没有最终补写回调。
+- smoke.py 启动临时 CPA 与模拟上游，用随机合成数据验证普通、流式和跨分片 OpenAI Chat 请求。测试插件目录只放本插件。可选 `python3 smoke.py --gate /path/to/keycordon /path/to/config.yaml` 验证代理契约；该模式使用随机端口监听所有网卡，限隔离测试环境。
