@@ -69,19 +69,3 @@ publish-github:
     - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ && $CI_COMMIT_REF_PROTECTED == "true" && $CI_SERVER_HOST == "gitlab.soraharu.com"'
   script:
     - python3 -B ci/publish_github.py
-
-# Publish the same archives as one versioned OCI artifact in GitHub Packages.
-publish-ghcr:
-  stage: .post
-  needs: [build]
-  image: golang:1.27.5-bookworm
-  environment:
-    name: github-release
-    action: prepare
-  resource_group: github-release
-  retry: 1
-  rules:
-    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ && $CI_COMMIT_REF_PROTECTED == "true" && $CI_SERVER_HOST == "gitlab.soraharu.com"'
-  script:
-    - go install oras.land/oras/cmd/oras@v1.3.0
-    - bash ci/ghcr.sh

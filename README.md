@@ -2,7 +2,7 @@
 
 CLIProxyAPI 原生插件，C ABI 1、RPC schema ≥13。仅处理 ABI、协议映射、错误转译和请求生命周期。密钥检测、策略、请求改写、请求级隔离和响应还原均由 `gitlab.soraharu.com/XiaoXi/keycordon/sdk` 执行。没有本地 replace，不依赖 CPA 源码或独立 Keycordon 服务。
 
-在 CPA 插件商店添加 `https://cpa.registry.soraharu.com/registry.json` 并搜索 Keycordon。或从 [GitLab](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/releases) / [GitHub](https://github.com/yanranxiaoxi/cpa-plugin-keycordon/releases) 下载对应 ZIP，校验 SHA-256。可用 `oras pull ghcr.io/yanranxiaoxi/cpa-plugin-keycordon:0.1.0` 获取整套文件。
+在 CPA 插件商店添加 `https://cpa.registry.soraharu.com/registry.json` 并搜索 Keycordon。或从 [GitLab](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/releases) / [GitHub](https://github.com/yanranxiaoxi/cpa-plugin-keycordon/releases) 下载对应 ZIP，校验 SHA-256。
 
 ## 构建
 
@@ -17,7 +17,7 @@ go build -trimpath -buildmode=c-shared -ldflags='-s -w' -o plugins/keycordon.so 
 python3 smoke.py /path/to/cli-proxy-api
 ```
 
-推送 main 发布 Linux amd64 Nightly；受保护的 vX.Y.Z 标签构建 Linux、macOS、Windows 的 amd64 和 arm64 包，发布至 GitLab Generic Packages、GitHub Releases 和 GHCR。
+推送 main 发布 Linux amd64 Nightly；受保护的 vX.Y.Z 标签构建 Linux、macOS、Windows 的 amd64 和 arm64 包，上传至 GitLab Generic Packages。GitLab Release 引用这些包，GitHub Releases 发布经 SHA-256 校验的相同文件。
 
 ## 启用
 
