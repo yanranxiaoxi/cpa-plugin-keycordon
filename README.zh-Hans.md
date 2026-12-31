@@ -1,14 +1,14 @@
 [English](./README.md) | [简体中文](./README.zh-Hans.md)
 
-# Keycordon
+# KeyCordon
 
 [GitHub Releases](https://github.com/yanranxiaoxi/cpa-plugin-keycordon/releases) · [GitLab Releases](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/releases)
 
-[CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI)（CPA）v8 原生插件。在请求发往上游之前，[Keycordon](https://gitlab.soraharu.com/XiaoXi/keycordon) 会把检测到的密钥等敏感信息替换为占位符。如果模型在回复中原样返回占位符，插件会在客户端收到回复前还原原值，普通和流式响应均支持。
+[CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI)（CPA）v8 原生插件。在请求发往上游之前，[KeyCordon](https://gitlab.soraharu.com/XiaoXi/keycordon) 会把检测到的密钥等敏感信息替换为占位符。如果模型在回复中原样返回占位符，插件会在客户端收到回复前还原原值，普通和流式响应均支持。
 
-这是请求拦截插件，不是模型提供方。继续使用现有的提供方和凭据即可，无需另行登录、配置主密钥或启动独立的 Keycordon 服务。
+这是请求拦截插件，不是模型提供方。继续使用现有的提供方和凭据即可，无需另行登录、配置主密钥或启动独立的 KeyCordon 服务。
 
-**CPA 本身会收到原始请求。** 如果要求密钥在进入 CPA 之前就被替换，请改用部署在 CPA 前面的 Keycordon 独立代理。
+**CPA 本身会收到原始请求。** 如果要求密钥在进入 CPA 之前就被替换，请改用部署在 CPA 前面的 KeyCordon 独立代理。
 
 ## 快速开始
 
@@ -79,14 +79,14 @@ python3 smoke.py /absolute/path/to/cli-proxy-api
 |---|---|
 | 找不到插件或插件未生效 | 检查动态库文件名、架构、libc、插件总开关和 `configs.keycordon.enabled`，然后重启 CPA。 |
 | HTTP 400、413 或 415 | 检查请求 ID、JSON 对象、解码后正文大小（上限 16 MiB）及来源格式。 |
-| Keycordon 返回 HTTP 503 | 检查 SDK 初始化和扫描错误。扫描失败时，拦截器会拒绝请求，不会转发原文。 |
+| KeyCordon 返回 HTTP 503 | 检查 SDK 初始化和扫描错误。扫描失败时，拦截器会拒绝请求，不会转发原文。 |
 | 回复中仍有占位符 | 确认模型原样返回了占位符、请求 ID 未改变，且响应分片按顺序到达。 |
 
 手动升级时，先停止 CPA，替换动态库后重启，再做一次回显测试。回退时恢复原动态库和配置。停用插件后将不再提供脱敏保护。
 
 ## 开发与验证范围
 
-插件负责 CPA ABI、协议映射和请求生命周期。[Keycordon SDK](https://gitlab.soraharu.com/XiaoXi/keycordon/-/tree/main/sdk) 负责检测、改写、隔离和还原。以下为 Linux 示例，需要 Go 1.26.12+、CGO 和 C 编译器：
+插件负责 CPA ABI、协议映射和请求生命周期。[KeyCordon SDK](https://gitlab.soraharu.com/XiaoXi/keycordon/-/tree/main/sdk) 负责检测、改写、隔离和还原。以下为 Linux 示例，需要 Go 1.26.12+、CGO 和 C 编译器：
 
 ```sh
 export GOPRIVATE=gitlab.soraharu.com CGO_ENABLED=1

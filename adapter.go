@@ -16,7 +16,7 @@ var version = "0.1.0"
 // CPA ABI 1 uses snake_case for registration and Go field names for interceptors.
 var registration = json.RawMessage(`{
  "schema_version":13,
- "metadata":{"Name":"keycordon","Version":"` + version + `","Author":"XiaoXi","GitHubRepository":"https://github.com/yanranxiaoxi/cpa-plugin-keycordon","Logo":"https://raw.githubusercontent.com/yanranxiaoxi/cpa-plugin-keycordon/main/assets/logo.png"},
+ "metadata":{"Name":"KeyCordon","Version":"` + version + `","Author":"XiaoXi","GitHubRepository":"https://github.com/yanranxiaoxi/cpa-plugin-keycordon","Logo":"https://raw.githubusercontent.com/yanranxiaoxi/cpa-plugin-keycordon/main/assets/logo.png"},
  "capabilities":{
   "request_interceptor":true,"request_interceptor_omit_body_after":true,
   "request_lifecycle_plugin":true,"response_interceptor":true,

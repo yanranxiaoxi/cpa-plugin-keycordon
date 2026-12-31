@@ -1,14 +1,14 @@
 [English](./README.md) | [简体中文](./README.zh-Hans.md)
 
-# Keycordon
+# KeyCordon
 
 [GitHub Releases](https://github.com/yanranxiaoxi/cpa-plugin-keycordon/releases) · [GitLab Releases](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/releases)
 
-A native [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) (CPA) v8 plugin that replaces detected secrets in AI requests with placeholders before forwarding them upstream. If the model echoes a placeholder, [Keycordon](https://gitlab.soraharu.com/XiaoXi/keycordon) restores the original value in the response to the client, including streamed replies.
+A native [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) (CPA) v8 plugin that replaces detected secrets in AI requests with placeholders before forwarding them upstream. If the model echoes a placeholder, [KeyCordon](https://gitlab.soraharu.com/XiaoXi/keycordon) restores the original value in the response to the client, including streamed replies.
 
-This is a request interceptor, not a model provider. Keep your existing provider and credentials. You do not need a separate Keycordon service, a master key or another sign-in.
+This is a request interceptor, not a model provider. Keep your existing provider and credentials. You do not need a separate KeyCordon service, a master key or another sign-in.
 
-**CPA receives the original request.** If secrets must never reach CPA itself, use the standalone Keycordon proxy in front of CPA instead.
+**CPA receives the original request.** If secrets must never reach CPA itself, use the standalone KeyCordon proxy in front of CPA instead.
 
 ## Quick start
 
@@ -79,14 +79,14 @@ python3 smoke.py /absolute/path/to/cli-proxy-api
 |---|---|
 | Plugin missing or inactive | Check the library name, architecture, libc, global plugin switch and `configs.keycordon.enabled`. Restart CPA. |
 | HTTP 400, 413 or 415 | Check the request ID, JSON object, decoded body size (16 MiB limit) and source format. |
-| HTTP 503 from Keycordon | Check SDK initialization and scan errors. The interceptor rejects a failed scan rather than forwarding the original body. |
+| HTTP 503 from KeyCordon | Check SDK initialization and scan errors. The interceptor rejects a failed scan rather than forwarding the original body. |
 | Placeholder remains visible | Check that the model echoed it exactly, the request ID is unchanged and chunks arrive in order. |
 
 For a manual upgrade, stop CPA, replace the library and restart. Repeat the echo test. To roll back, restore the previous library and configuration. Disabling the plugin removes its protection.
 
 ## Development and test scope
 
-The plugin handles the CPA ABI, protocol mapping and request lifecycle. The [Keycordon SDK](https://gitlab.soraharu.com/XiaoXi/keycordon/-/tree/main/sdk) handles detection, rewriting, isolation and restoration. Linux example with Go 1.26.12+, CGO and a C compiler:
+The plugin handles the CPA ABI, protocol mapping and request lifecycle. The [KeyCordon SDK](https://gitlab.soraharu.com/XiaoXi/keycordon/-/tree/main/sdk) handles detection, rewriting, isolation and restoration. Linux example with Go 1.26.12+, CGO and a C compiler:
 
 ```sh
 export GOPRIVATE=gitlab.soraharu.com CGO_ENABLED=1

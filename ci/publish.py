@@ -17,7 +17,7 @@ tag = env.get('CI_COMMIT_TAG')
 
 
 def api(url, *args, optional=False):
-    # Use the same authenticated curl transport as Keycordon. Never follow
+    # Use the same authenticated curl transport as KeyCordon. Never follow
     # redirects with the job token or accept an HTML landing page as success.
     cmd = ['curl', '--silent', '--show-error', '--max-time', '300',
            '--header', 'JOB-TOKEN: ' + env['CI_JOB_TOKEN'], '--write-out',
