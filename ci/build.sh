@@ -44,6 +44,6 @@ for platform in $platforms; do
 	windows) cc="zig cc -target $cpu-windows-gnu" ext=dll ;;
 	esac
 	echo "Building $PLUGIN $version for $platform"
-	GOOS=$os GOARCH=$arch CC=$cc go build -mod=readonly -trimpath -buildmode=c-shared \
+	GOOS=$os GOARCH=$arch CC=$cc go build -mod=readonly -trimpath -buildvcs=false -buildmode=c-shared \
 		-ldflags "-s -w -X $VERSION_SYMBOL=$version" -o "dist/${os}_$arch/$PLUGIN.$ext" "$ENTRY"
 done

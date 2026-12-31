@@ -88,14 +88,35 @@ if not tag:
             print('A newer Nightly has already been published')
             raise SystemExit(0)
 
+def published_files():
+    # A retry after an atomic tag push must not create duplicate package files.
+    query = f'{project}/packages?package_type=generic&package_name={plugin}&package_version={version}&per_page=100'
+    matches = [p for p in json.loads(api(query)) if p['name'] == plugin and p['version'] == version]
+    if not matches:
+        return {}
+    if len(matches) != 1:
+        raise RuntimeError('Ambiguous package version')
+    rows = json.loads(api(f"{project}/packages/{matches[0]['id']}/package_files?per_page=100"))
+    hashes = {row['file_name']: row['file_sha256'] for row in rows}
+    if len(hashes) != len(rows):
+        raise RuntimeError('Duplicate package files')
+    return hashes
+
+
+published = published_files() if tag else {}
 links = []
 for path in (*archives, sums, manifest):
     url = f'{base}/{path.name}'
     # Generic package downloads may redirect to object storage. Check the
     # authenticated upload response instead of sending credentials there.
-    api(url, '--upload-file', str(path))
+    if path.name in published:
+        if published[path.name] != hashlib.sha256(path.read_bytes()).hexdigest():
+            raise RuntimeError('Refusing to overwrite ' + path.name)
+        print('Verified', url)
+    else:
+        api(url, '--upload-file', str(path))
+        print('Uploaded', url)
     links.append({'name': path.name, 'url': url, 'link_type': 'package'})
-    print('Uploaded', url)
 
 if tag:
     releases = f'{project}/releases'
