@@ -2,13 +2,13 @@
 
 # KeyCordon
 
-[GitHub Releases](https://github.com/yanranxiaoxi/cpa-plugin-keycordon/releases) · [GitLab Releases](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/releases)
+[KeyCordon 原项目](https://github.com/yanranxiaoxi/keycordon) · [GitHub Releases](https://github.com/yanranxiaoxi/cpa-plugin-keycordon/releases) · [GitLab Releases](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/releases)
 
-[CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI)（CPA）v8 原生插件。在请求发往上游之前，[KeyCordon](https://gitlab.soraharu.com/XiaoXi/keycordon) 会把检测到的密钥等敏感信息替换为占位符。如果模型在回复中原样返回占位符，插件会在客户端收到回复前还原原值，普通和流式响应均支持。
+[CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI)（CPA）v8 原生插件。在请求发往上游之前，[KeyCordon](https://github.com/yanranxiaoxi/keycordon) 会把检测到的密钥等敏感信息替换为占位符。如果模型在回复中原样返回占位符，插件会在客户端收到回复前还原原值，普通和流式响应均支持。
 
 这是请求拦截插件，不是模型提供方。继续使用现有的提供方和凭据即可，无需另行登录、配置主密钥或启动独立的 KeyCordon 服务。
 
-**CPA 本身会收到原始请求。** 如果要求密钥在进入 CPA 之前就被替换，请改用部署在 CPA 前面的 KeyCordon 独立代理。
+**CPA 本身会收到原始请求。** 如果要求密钥在进入 CPA 之前就被替换，请改用部署在 CPA 前面的 [KeyCordon 独立代理](https://github.com/yanranxiaoxi/keycordon)。
 
 ## 快速开始
 
@@ -53,7 +53,7 @@ plugins:
 
 使用本地回显服务作为上游，只发送**合成的测试令牌**，不要使用真实凭据。检查上游收到的是占位符而不是令牌；上游原样返回占位符后，客户端应收到原来的测试令牌。仅凭插件加载成功的日志，或客户端看到原文，无法判断脱敏是否生效。
 
-[集成测试脚本](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-keycordon/-/blob/main/smoke.py) 会启动临时 CPA 进程，自动检查这两个环节。在干净的源码仓库根目录执行，测试插件目录只放 `plugins/keycordon.so`：
+[集成测试脚本](https://github.com/yanranxiaoxi/cpa-plugin-keycordon/blob/main/smoke.py) 会启动临时 CPA 进程，自动检查这两个环节。在干净的源码仓库根目录执行，测试插件目录只放 `plugins/keycordon.so`：
 
 ```sh
 python3 smoke.py /absolute/path/to/cli-proxy-api
@@ -86,7 +86,7 @@ python3 smoke.py /absolute/path/to/cli-proxy-api
 
 ## 开发与验证范围
 
-插件负责 CPA ABI、协议映射和请求生命周期。[KeyCordon SDK](https://gitlab.soraharu.com/XiaoXi/keycordon/-/tree/main/sdk) 负责检测、改写、隔离和还原。以下为 Linux 示例，需要 Go 1.26.12+、CGO 和 C 编译器：
+插件负责 CPA ABI、协议映射和请求生命周期。[KeyCordon SDK](https://github.com/yanranxiaoxi/keycordon/tree/main/sdk) 负责检测、改写、隔离和还原。以下为 Linux 示例，需要 Go 1.26.12+、CGO 和 C 编译器：
 
 ```sh
 export GOPRIVATE=gitlab.soraharu.com CGO_ENABLED=1
