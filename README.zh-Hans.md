@@ -101,7 +101,7 @@ Python 3 集成测试使用本地模拟上游，覆盖 OpenAI Chat Completions �
 
 推送 `main` 发布 Nightly。受保护的 `vX.Y.Z` 标签会将六个平台的 ZIP 上传至 GitLab Generic Packages。GitLab Releases 引用这些文件，GitHub Releases 发布经 SHA-256 校验的相同文件。
 
-KeyCordon 正式包上传且 cpa-gate 重建成功后，原生下游流水线会升级 SDK、测试并构建六个平台，再原子推送 `main` 和下一个补丁标签。插件项目须在 Settings → CI/CD → Job token permissions 允许本项目的 `CI_JOB_TOKEN` 推送。此推送不再启动标签流水线，发布由本次下游流水线完成。重复触发同一核心版本会复用已有标签；若 GitHub 发布失败，重试对应作业即可。
+KeyCordon 正式包上传后，插件流水线与 cpa-gate 重建并行启动。插件流水线会升级 SDK、测试并构建六个平台，再原子推送 `main` 和下一个补丁标签。插件项目须在 Settings → CI/CD → Job token permissions 允许本项目的 `CI_JOB_TOKEN` 推送。此推送不再启动标签流水线，发布由本次下游流水线完成。重复触发同一核心版本会复用已有标签；若 GitHub 发布失败，重试对应作业即可。
 
 ## 许可证
 

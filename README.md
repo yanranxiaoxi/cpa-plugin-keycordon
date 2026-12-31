@@ -101,7 +101,7 @@ The Python 3 smoke test covers OpenAI Chat Completions with a local mock upstrea
 
 Pushes to `main` publish Nightly builds. Protected `vX.Y.Z` tags publish six ZIPs to GitLab Generic Packages. GitLab Releases link to them; GitHub Releases receive the same archives after SHA-256 verification.
 
-After a KeyCordon release and successful cpa-gate rebuild, the downstream pipeline updates the SDK, tests and builds six targets, then atomically pushes `main` and the next patch tag. Enable Git pushes with the project’s own `CI_JOB_TOKEN` under Settings → CI/CD → Job token permissions. These pushes do not start tag pipelines, so the downstream pipeline publishes directly. Retries reuse the tag for the same SDK. Retry the GitHub job separately if needed.
+After a KeyCordon release, this pipeline runs in parallel with the cpa-gate rebuild. It updates the SDK, tests and builds six targets, then atomically pushes `main` and the next patch tag. Enable Git pushes with the project’s own `CI_JOB_TOKEN` under Settings → CI/CD → Job token permissions. These pushes do not start tag pipelines, so the downstream pipeline publishes directly. Retries reuse the tag for the same SDK. Retry the GitHub job separately if needed.
 
 ## License
 
